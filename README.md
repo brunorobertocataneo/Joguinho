@@ -3,13 +3,13 @@
 Uma aventura romântica em formato de site interativo, pensada para celular e computador.
 
 ## O que já funciona
-- Tela inicial com visual chibi/pastel.
+- Visual de videogame retrô (pixel art 16-bit): pôr do sol animado, montanhas, nuvens, estrelas, baú que abre e caixas de diálogo estilo RPG.
 - Três mundos: One Piece, Fullmetal Alchemist e Naruto.
 - Minijogo de perguntas para desbloquear cada mundo.
 - Progresso salvo no navegador (localStorage).
 - Baú com Vale Fini e convite para Overcooked.
 - Declaração final desbloqueada depois de completar as três fases.
-- Animações, corações e acessibilidade básica.
+- Animações (respeitam "reduzir movimento" do sistema), corações e acessibilidade básica.
 
 ## Executar
 Basta abrir `index.html` em um navegador. Sem npm, build ou instalação.
