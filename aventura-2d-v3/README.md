@@ -5,17 +5,22 @@ Nova versão do jogo com três minigames **diferentes**, efeitos visuais, efeito
 ## Abrir
 Basta abrir `index.html` no Chrome ou Edge. Não precisa instalar nada nem iniciar servidor. A pasta `assets/` contém todos os 12 PNG utilizados.
 
-## Mapa
-Clique nas ilhas para explorar. A próxima ilha desbloqueia quando você conclui a anterior. Os resultados ficam salvos no navegador.
+## Visual retrô (v3.1)
+O jogo usa o mesmo estilo do site principal: paleta noite/ameixa/magenta/dourado, fontes Press Start 2P + VT323, molduras pixeladas e scanlines. O mundo é desenhado num buffer de meia resolução e ampliado sem suavização, então tudo vira pixel art. Trilha chiptune original e efeitos sonoros feitos com Web Audio (botões ♫ e ♪).
 
-## Capítulo 1 — One Piece | Combate pirata lateral
-Ande com **A/D** ou **←/→**, pule com **Espaço**, ataque com **J ou K**. Ataque os piratas duas vezes para derrotá-los, colete moedas e derrote **4 inimigos** antes de alcançar o navio à direita. Ganhe 120 pontos por inimigo e 40 por moeda.
+## Mapa
+Use **←/→ + ENTER** ou clique/toque numa ilha. A próxima ilha desbloqueia quando você conclui a anterior. Resultados, estrelas e recordes ficam salvos no navegador. **P** ou **ESC** pausa.
+
+## Capítulo 1 — One Piece | Plataforma pirata
+**A/D** ou **←/→** andar, **Espaço** pular (segure para pular mais alto), **J/K** atacar. Cair em cima de um pirata também acerta. Derrote **5 de 9 piratas**, pegue moedas e o coração extra e embarque no navio.
 
 ## Capítulo 2 — Fullmetal Alchemist | Ritual de memória
-Observe os quatro símbolos de alquimia se iluminarem, depois repita a sequência usando **1, 2, 3, 4** ou clicando nos círculos. São **5 rituais** de dificuldade crescente; você tem 3 tentativas.
+Os quatro símbolos acendem e tocam uma nota. Repita a ordem com **1–4** ou clicando. **5 rituais**, cada vez mais rápidos; 3 tentativas.
 
 ## Capítulo 3 — Naruto | Arena ninja
-Movimente-se com **WASD ou setas**, golpeie com **J/K** e esquive com **Espaço**. Derrote **12 inimigos**, ganhando 100 pontos por inimigo. Você tem 5 corações.
+**WASD/setas** mover, **J/K** atacar, **Espaço** esquiva. Ninjas cinza lançam shurikens (esquive ou corte). Mantenha o combo para pontuar mais. Derrote **12 ninjas**.
+
+Ao zerar as três ilhas, o jogo leva para o final do site.
 
 ## Implementação
 - HTML, CSS e JavaScript Canvas.
