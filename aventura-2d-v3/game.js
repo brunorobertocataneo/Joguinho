@@ -352,6 +352,8 @@ view.addEventListener('pointermove',e=>{if(mode!=='map')return view.style.cursor
 const bindings={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'jump',KeyZ:'jump',KeyJ:'attack',KeyK:'attack',KeyX:'attack'};
 addEventListener('keydown',e=>{
  if(modalOpen()){if((e.code==='Escape'||e.code==='KeyP')&&modalKind==='pause'){e.preventDefault();hideModal()}return}
+ // Preserve a ativação nativa dos botões e links em foco.
+ if((e.code==='Enter'||e.code==='Space')&&e.target.closest('button:not([data-key]), a[href]'))return;
  if(mode==='map'){const k=bindings[e.code];
   if(k==='left'||k==='right'){e.preventDefault();selected=clamp(selected+(k==='left'?-1:1),0,2);sfx.select()}
   if(e.code==='Enter'||k==='jump'||k==='attack'){e.preventDefault();selectIsland(selected)}return}
