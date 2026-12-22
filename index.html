@@ -179,22 +179,63 @@ function imageTag(src,alt,emoji){return '<img loading="lazy" src="'+src+'" alt="
 // texto aparece letra a letra, como num RPG
 function typeText(el,text){clearInterval(typing);if(calm){el.textContent=text;return}let i=0;el.textContent='';el.classList.add('typed');typing=setInterval(()=>{el.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(typing);el.classList.remove('typed')}},35)}
 function render(){document.getElementById('worlds').innerHTML=worlds.map((w,i)=>{const done=completed.includes(w.id);return '<article class="world px'+(done?' done':'')+'"><div class="worldvisual b-'+w.id+'"><span class="tag">Fase '+(i+1)+(done?' ✓':'')+'</span><img loading="lazy" src="'+w.image+'" alt="Ilustração romântica de '+w.name+'" onerror="this.classList.add(&quot;bad&quot;)"><span class="fallback" aria-hidden="true">'+w.emoji+'</span>'+(w.id==='naruto'?'<span class="leaf">🍃</span><span class="leaf">🍃</span><span class="leaf">🍂</span>':'')+'</div><div class="worldbody"><h3>'+w.name+'</h3><span class="status">'+(done?'✓ Missão concluída':'♡ Missão disponível')+'</span><p>'+w.sub+'</p><button class="pill '+(done?'light':'')+'" data-world="'+w.id+'">'+(done?'Jogar de novo':'Entrar na fase')+'</button></div></article>'}).join('');
-document.querySelectorAll('[data-world]').forEach(b=>b.addEventListener('click',()=>openWorld(b.dataset.world)));
+document.querySelectorAll('[data-world]').forEach(b=>b.addEventListener('click',()=>openWorld(b.dataset.world, b)));
 const count=completed.length;document.getElementById('counter').textContent=count+' de 3 mundos';document.getElementById('hp').innerHTML=worlds.map((w,i)=>HEART.replace('class="heart"','class="heart'+(i<count?' on':'')+'"')).join('');document.getElementById('progress').setAttribute('aria-valuenow',count);
 document.getElementById('finalHeart').classList.toggle('locked',count!==3);document.getElementById('finalQuote').textContent=count===3?'De todos os universos, de todas as histórias e de todas as possibilidades... eu escolheria você em cada uma delas. ♡':'Complete as três aventuras para abrir esta surpresa especial...';document.getElementById('finalText').textContent=count===3?'Você é meu lar, minha aventura favorita e meu final feliz. Eu te amo!':'O melhor ainda está por vir. ♡';const btn=document.getElementById('finalBtn');btn.disabled=count!==3;btn.textContent=count===3?'Celebrar nosso amor':'Desbloqueie os 3 mundos primeiro'}
-function openModal(html){document.getElementById('modalBody').innerHTML=html;document.getElementById('modal').classList.add('show');document.getElementById('close').focus();document.body.style.overflow='hidden'}
-function closeModal(){clearInterval(typing);document.getElementById('modal').classList.remove('show');document.body.style.overflow='';document.getElementById('chest').classList.remove('open')}
-function openWorld(id){const w=worlds.find(x=>x.id===id);if(!w)return;openModal(imageTag(w.image,w.name,w.emoji)+'<h2 id="modalTitle">'+w.name+'</h2><p><em id="phrase"></em></p><p class="question">'+w.question+'</p><div class="answers" id="answers">'+w.options.map((a,i)=>'<button class="answer" data-choice="'+i+'">'+a+'</button>').join('')+'</div><p class="message" id="feedback" aria-live="polite"></p>');typeText(document.getElementById('phrase'),'“'+w.phrase+'”');document.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>choose(w,Number(b.dataset.choice))))}
-function choose(w,choice){const feedback=document.getElementById('feedback');if(choice!==w.correct){feedback.textContent='Quase! Tente mais uma vez, meu amor. 💕';document.querySelectorAll('[data-choice]').forEach(b=>{b.classList.remove('wrong');if(Number(b.dataset.choice)===choice){void b.offsetWidth;b.classList.add('wrong')}});return}document.querySelectorAll('[data-choice]').forEach(b=>{b.disabled=true;b.classList.toggle('correct',Number(b.dataset.choice)===choice)});typeText(feedback,w.win);if(!completed.includes(w.id)){completed.push(w.id);save();render();confetti();toast('Fase concluída! +1 coração 💖')}const b=document.createElement('button');b.className='pill';b.style.marginTop='15px';b.textContent='Continuar aventura';b.onclick=()=>{closeModal();document.getElementById(completed.length===3?'final':'mundos').scrollIntoView({behavior:'smooth'})};feedback.after(b)}
+const modal = document.getElementById('modal');
+let modalTrigger = null;
+
+function openModal(html, trigger) {
+  modalTrigger = trigger;
+  document.getElementById('modalBody').innerHTML = html;
+  modal.classList.add('show');
+  document.getElementById('close').focus();
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  if (!modal.classList.contains('show')) return;
+  clearInterval(typing);
+  modal.classList.remove('show');
+  document.body.style.overflow = '';
+  document.getElementById('chest').classList.remove('open');
+
+  const worldId = modalTrigger?.dataset.world;
+  const trigger = worldId ? document.querySelector(`[data-world="${worldId}"]`) : modalTrigger;
+  modalTrigger = null;
+  trigger?.focus();
+}
+
+function openWorld(id, trigger){const w=worlds.find(x=>x.id===id);if(!w)return;openModal(imageTag(w.image,w.name,w.emoji)+'<h2 id="modalTitle">'+w.name+'</h2><p><em id="phrase"></em></p><p class="question">'+w.question+'</p><div class="answers" id="answers">'+w.options.map((a,i)=>'<button class="answer" data-choice="'+i+'">'+a+'</button>').join('')+'</div><p class="message" id="feedback" aria-live="polite"></p>', trigger);typeText(document.getElementById('phrase'),'“'+w.phrase+'”');document.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>choose(w,Number(b.dataset.choice))))}
+function choose(w,choice){const feedback=document.getElementById('feedback');if(choice!==w.correct){feedback.textContent='Quase! Tente mais uma vez, meu amor. 💕';document.querySelectorAll('[data-choice]').forEach(b=>{b.classList.remove('wrong');if(Number(b.dataset.choice)===choice){void b.offsetWidth;b.classList.add('wrong')}});return}document.querySelectorAll('[data-choice]').forEach(b=>{b.disabled=true;b.classList.toggle('correct',Number(b.dataset.choice)===choice)});typeText(feedback,w.win);if(!completed.includes(w.id)){completed.push(w.id);save();render();confetti();toast('Fase concluída! +1 coração 💖')}const b=document.createElement('button');b.className='pill';b.style.marginTop='15px';b.textContent='Continuar aventura';b.onclick=()=>{closeModal();document.getElementById(completed.length===3?'final':'mundos').scrollIntoView({behavior:'smooth'})};feedback.after(b);b.focus()}
 function confetti(){const colors=['#ffd23f','#c2407a','#ff9e6b','#4cb35a','#7fd3ff','#fff1d6'];for(let i=0;i<40;i++){const e=document.createElement('span');e.className='confetti';e.style.background=colors[i%colors.length];e.style.left=(Math.random()*100)+'vw';e.style.top='-20px';e.style.animationDelay=(Math.random()*.6)+'s';document.body.append(e);setTimeout(()=>e.remove(),3500)}}
-function voucher(title,image,body){document.getElementById('chest').classList.add('open');openModal(imageTag(image,title)+'<h2 id="modalTitle">'+title+'</h2><div class="voucher"><h3>Item obtido!</h3><p>'+body+'</p><small>Validade: quando você quiser · Assinado: com amor ❤️</small></div><div style="margin-top:18px"><button class="pill" id="redeem">Resgatar com um abraço</button></div>');document.getElementById('redeem').onclick=()=>{confetti();toast('Vale ativado! Apresente este presente ao seu amor 💌')}}
+function voucher(title,image,body,trigger){document.getElementById('chest').classList.add('open');openModal(imageTag(image,title)+'<h2 id="modalTitle">'+title+'</h2><div class="voucher"><h3>Item obtido!</h3><p>'+body+'</p><small>Validade: quando você quiser · Assinado: com amor ❤️</small></div><div style="margin-top:18px"><button class="pill" id="redeem">Resgatar com um abraço</button></div>',trigger);document.getElementById('redeem').onclick=()=>{confetti();toast('Vale ativado! Apresente este presente ao seu amor 💌')}}
 document.getElementById('start').onclick=()=>document.getElementById('mundos').scrollIntoView({behavior:'smooth'});
 document.getElementById('close').onclick=closeModal;
-document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-const fini=()=>voucher('Vale Fini 🍬','assets/fini.webp','Você pode escolher os doces Fini que quiser, na hora que quiser. E eu vou amar ver seu sorriso!');
+modal.onclick = event => {
+  if (event.target === modal) closeModal();
+};
+document.addEventListener('keydown', event => {
+  if (!modal.classList.contains('show')) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeModal();
+    return;
+  }
+  if (event.key !== 'Tab') return;
+
+  const buttons = modal.querySelectorAll('button:not(:disabled)');
+  const first = buttons[0];
+  const last = buttons[buttons.length - 1];
+  const active = document.activeElement;
+  if (!modal.contains(active) || active === (event.shiftKey ? first : last)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
+});
+const fini=event=>voucher('Vale Fini 🍬','assets/fini.webp','Você pode escolher os doces Fini que quiser, na hora que quiser. E eu vou amar ver seu sorriso!',event.currentTarget);
 document.getElementById('openFini').onclick=fini;document.getElementById('chest').onclick=fini;
-document.getElementById('openGame').onclick=()=>voucher('Vale Overcooked 🎮','assets/overcooked.webp','Aceita jogar Overcooked comigo? Prometo muitas risadas, teamwork e talvez uma cozinha pegando fogo!');
+document.getElementById('openGame').onclick=event=>voucher('Vale Overcooked 🎮','assets/overcooked.webp','Aceita jogar Overcooked comigo? Prometo muitas risadas, teamwork e talvez uma cozinha pegando fogo!',event.currentTarget);
 document.getElementById('finalBtn').onclick=()=>{if(completed.length===3){confetti();toast('Eu te amo em todos os universos! 💖')}};
 document.getElementById('reset').onclick=()=>{if(confirm('Quer recomeçar as três missões? Os vales continuarão disponíveis.')){completed=[];save();render();toast('Uma nova aventura começou! 🌸')}};
 render();
