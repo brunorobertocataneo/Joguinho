@@ -19,7 +19,24 @@ if(document.fonts)['16px "Press Start 2P"','24px VT323'].forEach(f=>document.fon
 
 const SAVE='universos_v3_progress';
 let progress={completed:[false,false,false],best:[0,0,0],stars:[0,0,0],unlocked:0,ending:false};
-try{const p=JSON.parse(localStorage.getItem(SAVE));if(p&&Array.isArray(p.completed))progress={...progress,...p,stars:p.stars||[0,0,0]}}catch(e){}
+try {
+  const saved = JSON.parse(localStorage.getItem(SAVE));
+  if (Array.isArray(saved?.completed)) {
+    progress.completed = progress.completed.map((_, i) => saved.completed[i] === true);
+    progress.best = progress.best.map((_, i) => {
+      const score = saved.best?.[i];
+      return Number.isFinite(score) && score >= 0 ? score : 0;
+    });
+    progress.stars = progress.stars.map((_, i) => {
+      const stars = saved.stars?.[i];
+      return Number.isInteger(stars) && stars >= 0 && stars <= 3 ? stars : 0;
+    });
+    if (Number.isInteger(saved.unlocked)) {
+      progress.unlocked = Math.min(2, Math.max(0, saved.unlocked));
+    }
+    progress.ending = saved.ending === true;
+  }
+} catch (e) {}
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(progress))}catch(e){}}
 
 const worlds=[
