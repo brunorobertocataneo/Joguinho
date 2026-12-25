@@ -382,7 +382,7 @@ addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);pause()
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 document.querySelectorAll('[data-key]').forEach(b=>{const key=b.dataset.key,up=()=>{keys[key]=false;b.classList.remove('on')};
  b.addEventListener('pointerdown',e=>{e.preventDefault();audio();keys[key]=true;b.classList.add('on');if(key==='jump'||key==='attack')pressed[key]=true;b.setPointerCapture(e.pointerId)});
- b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('contextmenu',e=>e.preventDefault())});
+ b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);b.addEventListener('contextmenu',e=>e.preventDefault())});
 $('#back').onclick=backMap;$('#pause').onclick=pause;
 $('#music').onclick=()=>{musicOn=!musicOn;audio();nextNote=0;saveAudio();toast(musicOn?'♫ Música ligada':'Música desligada')};
 $('#audio').onclick=()=>{sfxOn=!sfxOn;saveAudio();sfx.select();toast(sfxOn?'♪ Efeitos ligados':'Efeitos desligados')};
