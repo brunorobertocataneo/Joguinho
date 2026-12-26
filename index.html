@@ -172,7 +172,7 @@ const KEY='nossos-universos-v1';
 const HEART='<svg class="heart" aria-hidden="true"><use href="#ph"/></svg>';
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let completed=load();let toastTimer=null;let typing=null;
-function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v.filter(id=>worlds.some(w=>w.id===id)):[]}catch{return []}}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?[...new Set(v.filter(id=>worlds.some(w=>w.id===id)))]:[]}catch{return []}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(completed))}catch{}}
 function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3200)}
 function imageTag(src,alt,emoji){return '<img loading="lazy" src="'+src+'" alt="'+alt+'" onerror="this.classList.add(&quot;bad&quot;)"><div class="dialogfallback">'+(emoji||'💞')+'</div>'}
