@@ -44,6 +44,7 @@ const worlds=[
  {title:'Círculo da Alquimia',subtitle:'FULLMETAL ALCHEMIST',theme:'alchemy',icon:'△',description:'Os quatro símbolos acendem e tocam uma nota. Memorize a ordem e repita para completar cinco transmutações.',controls:'Clique nos símbolos ou use 1 · 2 · 3 · 4'},
  {title:'Vila dos Ninjas',subtitle:'NARUTO',theme:'ninja',icon:'✦',description:'Uma arena na floresta. Derrote 12 ninjas, desvie das shurikens com a esquiva e mantenha o combo para pontuar mais.',controls:'WASD/setas mover · J atacar · ESPAÇO esquivar'}
 ];
+const heldKeys = new Set();
 const keys={left:false,right:false,up:false,down:false,jump:false,attack:false},pressed={jump:false,attack:false};
 
 function resize(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio||1,2);view.width=Math.floor(vw*dpr);view.height=Math.floor(vh*dpr);scale=Math.min(vw/CW,vh/CH);ox=(vw-CW*scale)/2;oy=(vh-CH*scale)/2}
@@ -125,7 +126,7 @@ function showModal({kind='',eyebrow='♥ NOSSOS UNIVERSOS ♥',art='♥',title,d
  modalKind=kind;$('#modaleyebrow').textContent=plain(eyebrow);$('#modalillustration').textContent=art;$('#modaltitle').textContent=title;$('#modaldescription').innerHTML=description;
  $('#modalprimary').textContent=plain(button);$('#modalprimary').onclick=()=>{audio();hideModal();action?.()};
  $('#modalsecondary').classList.toggle('hidden',!secondary);if(secondary){$('#modalsecondary').textContent=plain(secondary.label);$('#modalsecondary').onclick=()=>{hideModal();secondary.action?.()}}
- Object.keys(keys).forEach(k=>keys[k]=false);$('#modal').classList.remove('hidden');setTimeout(()=>$('#modalprimary').focus(),30)}
+ clearControls();$('#modal').classList.remove('hidden');setTimeout(()=>$('#modalprimary').focus(),30)}
 function hideModal(){$('#modal').classList.add('hidden');modalKind='';view.focus?.()}
 const modalOpen=()=>!$('#modal').classList.contains('hidden');
 let hudKey='',lastHp=0;
@@ -141,7 +142,7 @@ function ui(){const playing=mode!=='map';
 /* ---------- fluxo do jogo ---------- */
 function start(i){selected=i;particles=[];popups=[];hudKey='';mode=worlds[i].theme;
  ({pirate:startPirate,alchemy:startAlchemy,ninja:startNinja})[mode]();game.ready=1.5;wipe=1;playSong(mode);ui()}
-function backMap(){mode='map';game=null;particles=[];popups=[];pressed.jump=pressed.attack=false;Object.keys(keys).forEach(k=>keys[k]=false);wipe=1;playSong('map');ui()}
+function backMap(){mode='map';game=null;particles=[];popups=[];pressed.jump=pressed.attack=false;clearControls();wipe=1;playSong('map');ui()}
 function pause(){if(mode==='map'||modalOpen()||!game)return;sfx.select();showModal({kind:'pause',eyebrow:'— PAUSA —',art:'II',title:'Jogo pausado',description:'Respire, tome uma água e volte quando quiser. <b>P</b> ou <b>ESC</b> continua.',button:'CONTINUAR',action:()=>{},secondary:{label:'SAIR PARA O MAPA',action:backMap}})}
 function complete(score,stars){const n=selected,first=!progress.completed[n],record=score>progress.best[n];
  progress.completed[n]=true;progress.best[n]=Math.max(score,progress.best[n]);progress.stars[n]=Math.max(stars,progress.stars[n]||0);progress.unlocked=Math.min(2,Math.max(progress.unlocked,n+1));save();
@@ -366,6 +367,10 @@ function clickCanvas(x,y){if(modalOpen())return;
 const toWorld=e=>({x:(e.clientX-ox)/scale,y:(e.clientY-oy)/scale});
 view.addEventListener('pointerdown',e=>{audio();if(e.pointerType==='touch'&&!touchUsed){touchUsed=true;ui()}const p=toWorld(e);clickCanvas(p.x,p.y)});
 view.addEventListener('pointermove',e=>{if(mode!=='map')return view.style.cursor='';const p=toWorld(e);view.style.cursor=nodes.some(n=>Math.hypot(p.x-n.x,(p.y-n.y)*1.5)<170)?'pointer':''});
+function clearControls() {
+  heldKeys.clear();
+  Object.keys(keys).forEach(key => { keys[key] = false; });
+}
 const bindings={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'jump',KeyZ:'jump',KeyJ:'attack',KeyK:'attack',KeyX:'attack'};
 addEventListener('keydown',e=>{
  if(modalOpen()){if((e.code==='Escape'||e.code==='KeyP')&&modalKind==='pause'){e.preventDefault();hideModal()}return}
@@ -375,10 +380,14 @@ addEventListener('keydown',e=>{
   if(k==='left'||k==='right'){e.preventDefault();selected=clamp(selected+(k==='left'?-1:1),0,2);sfx.select()}
   if(e.code==='Enter'||k==='jump'||k==='attack'){e.preventDefault();selectIsland(selected)}return}
  if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();pause();return}
- if(bindings[e.code]){e.preventDefault();const k=bindings[e.code];keys[k]=true;if(!e.repeat&&(k==='jump'||k==='attack'))pressed[k]=true}
+ if(bindings[e.code]){e.preventDefault();const k=bindings[e.code];heldKeys.add(e.code);keys[k]=true;if(!e.repeat&&(k==='jump'||k==='attack'))pressed[k]=true}
  if(mode==='alchemy'&&/^Digit[1-4]$|^Numpad[1-4]$/.test(e.code))choice(Number(e.code.slice(-1))-1)});
-addEventListener('keyup',e=>{if(bindings[e.code])keys[bindings[e.code]]=false});
-addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);pause()});
+addEventListener('keyup', event => {
+  if (!heldKeys.delete(event.code)) return;
+  const control = bindings[event.code];
+  keys[control] = [...heldKeys].some(code => bindings[code] === control);
+});
+addEventListener('blur',()=>{clearControls();pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 document.querySelectorAll('[data-key]').forEach(b=>{const key=b.dataset.key,up=()=>{keys[key]=false;b.classList.remove('on')};
  b.addEventListener('pointerdown',e=>{e.preventDefault();audio();keys[key]=true;b.classList.add('on');if(key==='jump'||key==='attack')pressed[key]=true;b.setPointerCapture(e.pointerId)});
