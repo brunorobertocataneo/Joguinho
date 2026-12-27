@@ -373,7 +373,22 @@ function clearControls() {
 }
 const bindings={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'jump',KeyZ:'jump',KeyJ:'attack',KeyK:'attack',KeyX:'attack'};
 addEventListener('keydown',e=>{
- if(modalOpen()){if((e.code==='Escape'||e.code==='KeyP')&&modalKind==='pause'){e.preventDefault();hideModal()}return}
+ if (modalOpen()) {
+  if ((e.code === 'Escape' || e.code === 'KeyP') && modalKind === 'pause') {
+    e.preventDefault();
+    hideModal();
+  } else if (e.code === 'Tab') {
+    const first = $('#modalprimary');
+    const secondary = $('#modalsecondary');
+    const last = secondary.classList.contains('hidden') ? first : secondary;
+    const active = document.activeElement;
+    if ((active !== first && active !== last) || active === (e.shiftKey ? first : last)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    }
+  }
+  return;
+ }
  // Preserve a ativação nativa dos botões e links em foco.
  if((e.code==='Enter'||e.code==='Space')&&e.target.closest('button:not([data-key]), a[href]'))return;
  if(mode==='map'){const k=bindings[e.code];
